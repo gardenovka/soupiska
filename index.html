@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Gardenovka Cup - Soupiska 2v2</title>
+    <style>
+        :root {
+            --home-color: #e74c3c;
+            --away-color: #1b89e3;
+            --panel-bg: rgba(20, 20, 20, 0.98);
+            --font: "Arial Black", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: transparent !important; 
+            font-family: var(--font);
+            color: white;
+            overflow: hidden;
+        }
+
+        /* ADMIN PANEL */
+        .admin-panel {
+            position: absolute;
+            top: 10px; left: 10px;
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            z-index: 1000;
+            width: 280px;
+            border: 1px solid #444;
+            font-family: sans-serif; font-size: 11px;
+        }
+        .admin-panel input { 
+            width: 90%; margin-bottom: 8px; background: #222; 
+            color: #fff; border: 1px solid #555; padding: 6px; border-radius: 4px;
+        }
+        .btn { width: 100%; padding: 10px; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; color: white; text-transform: uppercase; margin-top: 5px; }
+
+        /* GRAFICKÁ KARTA */
+        .lineup-card {
+            width: 800px;
+            display: flex;
+            flex-direction: column;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            visibility: hidden;
+        }
+        .lineup-card.active { visibility: visible; opacity: 1; transform: translateY(0); }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff;
+            color: #000;
+            padding: 15px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+        .header h3 { margin: 0; font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 2px; }
+        .header h2 { margin: 0; font-size: 32px; text-transform: uppercase; }
+
+        .body {
+            background: var(--panel-bg);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 30px;
+            border-radius: 0 0 20px 20px;
+            border: 2px solid #fff;
+            border-top: none;
+            gap: 40px;
+        }
+
+        .team-col { display: flex; flex-direction: column; align-items: center; }
+        
+        .team-title { 
+            font-size: 24px; 
+            margin-bottom: 20px; 
+            padding: 5px 15px; 
+            border-radius: 5px;
+            width: 100%;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .player-row {
+            font-size: 22px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.05);
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid white;
+            text-transform: uppercase;
+        }
+
+        .footer {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-panel">
+    <h3 style="margin-top:0; color: #2ecc71;">⚙️ SETUP 2v2</h3>
+    
+    <div style="margin-bottom:10px">
+        <strong>DOMÁCÍ</strong>
+        <input type="text" id="h-name" value="FIKOCZCI">
+        <input type="text" id="h-p1" value="HRÁČ 1">
+        <input type="text" id="h-p2" value="HRÁČ 2">
+        <input type="color" id="h-color" value="#e74c3c">
+    </div>
+
+    <div style="margin-bottom:10px">
+        <strong>HOSTÉ</strong>
+        <input type="text" id="a-name" value="TŘANOVICE">
+        <input type="text" id="a-p1" value="HRÁČ 1">
+        <input type="text" id="a-p2" value="HRÁČ 2">
+        <input type="color" id="a-color" value="#1b89e3">
+    </div>
+
+    <button class="btn" style="background:#2ecc71" onclick="show()">UKÁZAT SOUPISKU</button>
+    <button class="btn" style="background:#e74c3c" onclick="hide()">SKRÝT</button>
+</div>
+
+<div id="board" class="lineup-card">
+    <div class="header">
+        <h3 id="disp-event">GARDENOVKA CUP</h3>
+        <h2 id="disp-venue">FIKOCZEK ARENA</h2>
+    </div>
+    
+    <div class="body">
+        <div class="team-col">
+            <div id="disp-h-title" class="team-title" style="background: var(--home-color)"></div>
+            <div id="disp-h-p1" class="player-row"></div>
+            <div id="disp-h-p2" class="player-row"></div>
+        </div>
+
+        <div class="team-col">
+            <div id="disp-a-title" class="team-title" style="background: var(--away-color)"></div>
+            <div id="disp-a-p1" class="player-row"></div>
+            <div id="disp-a-p2" class="player-row"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function show() {
+        // Nastavení jmen týmů
+        document.getElementById('disp-h-title').innerText = document.getElementById('h-name').value;
+        document.getElementById('disp-a-title').innerText = document.getElementById('a-name').value;
+        
+        // Nastavení hráčů
+        document.getElementById('disp-h-p1').innerText = document.getElementById('h-p1').value;
+        document.getElementById('disp-h-p2').innerText = document.getElementById('h-p2').value;
+        document.getElementById('disp-a-p1').innerText = document.getElementById('a-p1').value;
+        document.getElementById('disp-a-p2').innerText = document.getElementById('a-p2').value;
+
+        // Nastavení barev
+        document.documentElement.style.setProperty('--home-color', document.getElementById('h-color').value);
+        document.documentElement.style.setProperty('--away-color', document.getElementById('a-color').value);
+
+        document.getElementById('board').classList.add('active');
+    }
+
+    function hide() {
+        document.getElementById('board').classList.remove('active');
+    }
+</script>
+
+</body>
+</html>
